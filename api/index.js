@@ -13,6 +13,7 @@ import adminRoutes from '../server/routes/adminRoutes.js';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Connect to MongoDB Atlas (mpsa_home_page)
 connectDB();

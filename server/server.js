@@ -13,6 +13,7 @@ import adminRoutes from './routes/adminRoutes.js';
 dotenv.config({ path: path.join(process.cwd(), '.env') });
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 const HOST = process.env.HOST || '0.0.0.0';
 

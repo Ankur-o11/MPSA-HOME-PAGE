@@ -1,13 +1,6 @@
 import jwt from 'jsonwebtoken';
 import Admin from '../models/Admin.js';
-
-const getJwtSecret = () => {
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET environment variable is required in production.');
-  }
-  return 'mpsa_dev_secret_key_change_in_production';
-};
+import { getJwtSecret } from '../config/jwt.js';
 
 export const protectAdmin = async (req, res, next) => {
   try {

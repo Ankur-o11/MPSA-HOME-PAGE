@@ -1,14 +1,7 @@
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import Admin from '../models/Admin.js';
-
-const getJwtSecret = () => {
-  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET environment variable is required in production.');
-  }
-  return 'mpsa_dev_secret_key_change_in_production';
-};
+import { getJwtSecret } from '../config/jwt.js';
 
 export const loginAdmin = async (req, res) => {
   try {
@@ -19,8 +12,9 @@ export const loginAdmin = async (req, res) => {
       });
     }
 
-    const rawIdentifier = req.body.email || req.body.username || '';
-    const { password } = req.body;
+    const body = req.body || {};
+    const rawIdentifier = body.email || body.username || '';
+    const { password } = body;
 
     if (!rawIdentifier || !password) {
       return res.status(400).json({ success: false, message: 'Invalid username or password.' });
@@ -49,6 +43,7 @@ export const loginAdmin = async (req, res) => {
 
     if ((!isMatch || admin.email !== identifier) && envAdminPassword && password === envAdminPassword && (!envAdminEmail || identifier === envAdminEmail)) {
       admin.passwordHash = await Admin.hashPassword(password);
+      if (!admin.name) admin.name = process.env.ADMIN_NAME || 'MPSA Administrator';
       if (identifier.includes('@')) admin.email = identifier;
       await admin.save();
       isMatch = true;

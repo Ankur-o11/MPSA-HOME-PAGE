@@ -30,6 +30,7 @@ const adminSchema = new mongoose.Schema(
 
 // Method to verify password match
 adminSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.passwordHash || typeof enteredPassword !== 'string') return false;
   return await bcrypt.compare(enteredPassword, this.passwordHash);
 };
 
