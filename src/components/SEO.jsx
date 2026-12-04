@@ -3,6 +3,15 @@ import { subscribeContactSettings } from '../services/api';
 import { getUploadUrl } from '../config/api';
 
 const DEFAULT_DOMAIN = 'https://mpsa-home-page.vercel.app';
+const DEFAULT_OG_IMAGE = `${DEFAULT_DOMAIN}/images/og-preview.jpg`;
+const DEFAULT_OG_IMAGE_ALT = 'Maharana Pratap Science Academy Inter College (MPSA), Jalaun — Official Website Preview';
+
+const toAbsoluteSocialUrl = (imgUrl) => {
+  if (!imgUrl) return DEFAULT_OG_IMAGE;
+  if (/^https?:\/\//i.test(imgUrl)) return imgUrl;
+  const cleanPath = imgUrl.startsWith('/') ? imgUrl : `/${imgUrl}`;
+  return `${DEFAULT_DOMAIN}${cleanPath}`;
+};
 
 const cleanUrl = (urlStr) => {
   if (!urlStr || typeof urlStr !== 'string') return urlStr;
@@ -70,7 +79,11 @@ export default function SEO({
   const effectiveOgTitle = pageOverride.ogTitle || effectiveTitle;
   const effectiveOgDesc = pageOverride.ogDescription || effectiveDescription;
   const rawOgImg = pageOverride.ogImage || ogImage || siteSettings?.ogImage || '';
-  const effectiveOgImg = rawOgImg ? getUploadUrl(rawOgImg) : '';
+  const resolvedOgImg = rawOgImg ? getUploadUrl(rawOgImg) : '';
+  const effectiveOgImg = toAbsoluteSocialUrl(resolvedOgImg);
+  const effectiveOgAlt = effectiveOgTitle
+    ? `${effectiveOgTitle} — Official Website Preview`
+    : DEFAULT_OG_IMAGE_ALT;
 
   useEffect(() => {
     if (effectiveTitle) {
@@ -104,9 +117,13 @@ export default function SEO({
     }
     if (effectiveOgImg) {
       updateMetaTag('meta[property="og:image"]', 'property', 'og:image', effectiveOgImg);
+      updateMetaTag('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', effectiveOgImg);
+      updateMetaTag('meta[property="og:image:alt"]', 'property', 'og:image:alt', effectiveOgAlt);
       updateMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', effectiveOgImg);
+      updateMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', effectiveOgAlt);
     }
     updateMetaTag('meta[property="og:type"]', 'property', 'og:type', ogType);
+    updateMetaTag('meta[property="og:locale"]', 'property', 'og:locale', 'en_IN');
     updateMetaTag(
       'meta[property="og:site_name"]',
       'property',
@@ -138,6 +155,7 @@ export default function SEO({
     }
     linkCanonical.setAttribute('href', fullCanonical);
     updateMetaTag('meta[property="og:url"]', 'property', 'og:url', fullCanonical);
+    updateMetaTag('meta[name="twitter:url"]', 'name', 'twitter:url', fullCanonical);
 
     // Sync browser tab icon cleanly with CMS logo if uploaded
     if (siteSettings?.logoUrl) {
@@ -166,6 +184,7 @@ export default function SEO({
     effectiveOgTitle,
     effectiveOgDesc,
     effectiveOgImg,
+    effectiveOgAlt,
     canonicalUrl,
     ogType,
     schema,
