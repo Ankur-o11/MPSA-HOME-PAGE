@@ -5,7 +5,7 @@ import compression from 'compression';
 import path from 'path';
 import dotenv from 'dotenv';
 
-import { connectDB } from './config/db.js';
+import { connectDB, getDbStatus } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -31,6 +31,7 @@ app.use(helmet({
 const allowedOrigins = [
   'https://mpsa-home-page.vercel.app',
   'http://localhost:5173',
+  'http://localhost:5174',
   'http://localhost:3000',
   'http://localhost:5000'
 ];
@@ -84,10 +85,13 @@ app.use('/api/public', (req, res, next) => {
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {
+  const db = getDbStatus();
   res.json({
     status: 'OK',
     service: 'mpsa-home-page',
     school: 'MAHARANA PRATAP SCIENCE ACADEMY',
+    database: db.connected ? 'connected' : 'disconnected',
+    dbError: db.error || null,
     timestamp: new Date().toISOString()
   });
 });
@@ -114,13 +118,17 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`====================================================`);
-  console.log(` MPSA School Backend Server running on http://${HOST}:${PORT}`);
-  console.log(` Public APIs:  /api/public/*`);
-  console.log(` Admin APIs:   /api/admin/*`);
-  console.log(` Auth APIs:    /api/auth/*`);
-  console.log(` Health Check: /api/health`);
-  console.log(` Uploads Dir:  /uploads/`);
-  console.log(`====================================================`);
-});
+if (process.env.SKIP_SERVER_LISTEN !== '1') {
+  app.listen(PORT, HOST, () => {
+    console.log(`====================================================`);
+    console.log(` MPSA School Backend Server running on http://${HOST}:${PORT}`);
+    console.log(` Public APIs:  /api/public/*`);
+    console.log(` Admin APIs:   /api/admin/*`);
+    console.log(` Auth APIs:    /api/auth/*`);
+    console.log(` Health Check: /api/health`);
+    console.log(` Uploads Dir:  /uploads/`);
+    console.log(`====================================================`);
+  });
+}
+
+export default app;

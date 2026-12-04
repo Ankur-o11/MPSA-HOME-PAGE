@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, getUploadUrl } from '../../config/api';
-
+import { API_BASE_URL } from '../../config/api';
 import { noticesData as defaultNotices } from '../../data/notices';
+import { saveCmsJson } from '../utils/cmsHelpers';
+import { clearApiCache } from '../../services/api';
 
 export default function ManageNotices() {
   const { authFetch } = useAuth();
@@ -18,24 +19,26 @@ export default function ManageNotices() {
     description: '',
     isImportant: false,
     isPublished: true,
-    downloadUrl: '#'
+    downloadUrl: ''
   });
 
   const [message, setMessage] = useState('');
 
-  const fetchNotices = async () => {
+  const fetchNotices = useCallback(async () => {
     try {
       const res = await authFetch(`${API_BASE_URL}/admin/notices`);
       if (res.ok) {
         const data = await res.json();
-        if (data && data.length > 0) setNotices(data);
+        if (Array.isArray(data) && data.length > 0) setNotices(data);
       }
-    } catch (err) {}
-  };
+    } catch {
+      // Keep fallback notices if unreachable
+    }
+  }, [authFetch]);
 
   useEffect(() => {
     fetchNotices();
-  }, []);
+  }, [fetchNotices]);
 
   const handleOpenAdd = () => {
     setEditingNotice(null);
@@ -46,7 +49,7 @@ export default function ManageNotices() {
       description: '',
       isImportant: false,
       isPublished: true,
-      downloadUrl: '#'
+      downloadUrl: ''
     });
     setShowModal(true);
   };
@@ -61,42 +64,35 @@ export default function ManageNotices() {
     e.preventDefault();
 
     try {
-      if (editingNotice && editingNotice._id) {
-        await authFetch(`${API_BASE_URL}/admin/notices/${editingNotice._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      } else {
-        await authFetch(`${API_BASE_URL}/admin/notices`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      }
-    } catch (err) {}
+      const endpoint =
+        editingNotice && editingNotice._id
+          ? `${API_BASE_URL}/admin/notices/${editingNotice._id}`
+          : `${API_BASE_URL}/admin/notices`;
+      const method = editingNotice && editingNotice._id ? 'PUT' : 'POST';
 
-    if (editingNotice) {
-      setNotices(prev => prev.map(n => (n.id === editingNotice.id || n._id === editingNotice._id) ? { ...n, ...formData } : n));
-    } else {
-      setNotices(prev => [{ ...formData, id: 'n_' + Date.now() }, ...prev]);
+      await saveCmsJson(authFetch, endpoint, method, formData);
+      await fetchNotices();
+      setShowModal(false);
+      setMessage('Notice saved and published!');
+      setTimeout(() => setMessage(''), 3500);
+    } catch (err) {
+      alert('Failed to save notice: ' + err.message);
     }
-
-    setShowModal(false);
-    setMessage('Notice saved successfully!');
-    setTimeout(() => setMessage(''), 3000);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this notice?')) return;
 
     try {
-      await authFetch(`${API_BASE_URL}/admin/notices/${id}`, { method: 'DELETE' });
-    } catch (err) {}
-
-    setNotices(prev => prev.filter(n => n.id !== id && n._id !== id));
-    setMessage('Notice deleted successfully!');
-    setTimeout(() => setMessage(''), 3000);
+      const res = await authFetch(`${API_BASE_URL}/admin/notices/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      clearApiCache();
+      setNotices((prev) => prev.filter((n) => n.id !== id && n._id !== id));
+      setMessage('Notice deleted successfully!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      alert('Could not delete notice: ' + err.message);
+    }
   };
 
   return (
@@ -104,9 +100,11 @@ export default function ManageNotices() {
       <div className="admin-card-header">
         <div>
           <h2 style={{ fontSize: '1.5rem', color: 'var(--primary-navy)' }}>Notice Board Management</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Publish or modify official announcements and circulars displayed on the website.</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            Publish or modify official announcements and circulars displayed on the website.
+          </p>
         </div>
-        <button className="btn btn-primary" onClick={handleOpenAdd}>
+        <button type="button" className="btn btn-primary" onClick={handleOpenAdd}>
           <Plus size={18} /> Add New Notice
         </button>
       </div>
@@ -131,7 +129,7 @@ export default function ManageNotices() {
               </tr>
             </thead>
             <tbody>
-              {notices.map(n => (
+              {notices.map((n) => (
                 <tr key={n._id || n.id}>
                   <td style={{ fontWeight: '700', color: 'var(--primary-navy)' }}>{n.title}</td>
                   <td><span className="category-tag">{n.category}</span></td>
@@ -150,8 +148,8 @@ export default function ManageNotices() {
                   </td>
                   <td>
                     <div className="action-btn-group">
-                      <button className="btn-icon" onClick={() => handleOpenEdit(n)}><Edit2 size={16} /></button>
-                      <button className="btn-icon danger" onClick={() => handleDelete(n._id || n.id)}><Trash2 size={16} /></button>
+                      <button type="button" className="btn-icon" onClick={() => handleOpenEdit(n)}><Edit2 size={16} /></button>
+                      <button type="button" className="btn-icon danger" onClick={() => handleDelete(n._id || n.id)}><Trash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -161,7 +159,6 @@ export default function ManageNotices() {
         </div>
       </div>
 
-      {/* Modal */}
       {showModal && (
         <div className="admin-modal-backdrop">
           <div className="admin-modal-content">
@@ -169,19 +166,29 @@ export default function ManageNotices() {
               <h3 style={{ fontSize: '1.35rem', color: 'var(--primary-navy)' }}>
                 {editingNotice ? 'Edit Notice' : 'Add New Notice'}
               </h3>
-              <button className="btn-icon" onClick={() => setShowModal(false)}><X size={20} /></button>
+              <button type="button" className="btn-icon" onClick={() => setShowModal(false)}><X size={20} /></button>
             </div>
 
             <form onSubmit={handleSave}>
               <div className="form-group">
                 <label>Notice Title *</label>
-                <input type="text" className="form-control" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} required />
+                <input
+                  type="text"
+                  className="form-control"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  required
+                />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="form-group">
                   <label>Category *</label>
-                  <select className="form-control" value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })}>
+                  <select
+                    className="form-control"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  >
                     <option value="Admissions">Admissions</option>
                     <option value="Examination">Examination</option>
                     <option value="Academic">Academic</option>
@@ -192,22 +199,53 @@ export default function ManageNotices() {
                 </div>
                 <div className="form-group">
                   <label>Publish Date *</label>
-                  <input type="text" className="form-control" value={formData.date} onChange={e => setFormData({ ...formData, date: e.target.value })} required />
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    required
+                  />
                 </div>
               </div>
 
               <div className="form-group">
                 <label>Notice Content / Details *</label>
-                <textarea rows="4" className="form-control" value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} required></textarea>
+                <textarea
+                  rows="4"
+                  className="form-control"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>External Circular / Download Link (Optional)</label>
+                <input
+                  type="url"
+                  className="form-control"
+                  placeholder="https://... (leave blank if printable view only)"
+                  value={formData.downloadUrl === '#' ? '' : (formData.downloadUrl || '')}
+                  onChange={(e) => setFormData({ ...formData, downloadUrl: e.target.value })}
+                />
               </div>
 
               <div style={{ display: 'flex', gap: '2rem', marginBottom: '1.5rem' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                  <input type="checkbox" checked={formData.isImportant} onChange={e => setFormData({ ...formData, isImportant: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={formData.isImportant}
+                    onChange={(e) => setFormData({ ...formData, isImportant: e.target.checked })}
+                  />
                   High Priority Notice (Gold Highlight)
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                  <input type="checkbox" checked={formData.isPublished} onChange={e => setFormData({ ...formData, isPublished: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={formData.isPublished}
+                    onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
+                  />
                   Published on Public Website
                 </label>
               </div>

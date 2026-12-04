@@ -1,10 +1,10 @@
 /* FOOTER STYLES */
 
 .footer {
-  background-color: var(--bg-dark);
+  background-color: #0a0e14;
   color: #94A3B8;
-  padding-top: 5rem;
-  border-top: 5px solid var(--accent-gold);
+  padding-top: 4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .footer-grid {
@@ -42,12 +42,13 @@
 
 .footer-social-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.85rem;
 }
 
 .footer-social-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   color: var(--bg-white);

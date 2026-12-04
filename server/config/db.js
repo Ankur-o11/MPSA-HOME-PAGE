@@ -12,6 +12,17 @@ try {
 }
 
 import Admin from '../models/Admin.js';
+import { ensureDefaultWebsiteCards } from './defaultWebsiteCards.js';
+import { ensureDefaultStudentCards } from './defaultStudentCards.js';
+import { ensureDefaultAdvantages } from './defaultAdvantages.js';
+
+let lastDbError = null;
+
+export const getDbStatus = () => ({
+  connected: mongoose.connection.readyState === 1,
+  readyState: mongoose.connection.readyState,
+  error: mongoose.connection.readyState === 1 ? null : lastDbError
+});
 
 export const syncAdminCredentials = async () => {
   try {
@@ -51,7 +62,8 @@ export const connectDB = async () => {
 
     const connStr = process.env.MONGODB_URI;
     if (!connStr) {
-      console.warn('MongoDB Warning: MONGODB_URI is not defined in .env environment variables.');
+      lastDbError = 'MONGODB_URI is not defined in environment variables.';
+      console.warn(`MongoDB Warning: ${lastDbError}`);
       return;
     }
 
@@ -59,6 +71,7 @@ export const connectDB = async () => {
       dbName: 'mpsa_home_page' // Explicitly targets separate mpsa_home_page DB
     });
 
+    lastDbError = null;
     console.log(`[MongoDB Atlas] Connected successfully.`);
     console.log(`[MongoDB Atlas] Active Database Target: "${conn.connection.name}"`);
     
@@ -67,7 +80,11 @@ export const connectDB = async () => {
     }
 
     await syncAdminCredentials();
+    await ensureDefaultWebsiteCards();
+    await ensureDefaultStudentCards();
+    await ensureDefaultAdvantages();
   } catch (error) {
-    console.warn(`[MongoDB Connection Warning] ${error.message}. Server will continue running.`);
+    lastDbError = error.message || 'MongoDB connection failed';
+    console.warn(`[MongoDB Connection Warning] ${lastDbError}. Server will continue running.`);
   }
 };

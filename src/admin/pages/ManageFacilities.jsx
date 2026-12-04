@@ -3,6 +3,8 @@ import { Plus, Edit2, Trash2, CheckCircle2, Upload, X, ImageOff } from 'lucide-r
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getUploadUrl } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
+import { saveCmsJson } from '../utils/cmsHelpers';
+import { clearApiCache } from '../../services/api';
 
 import { facilitiesData as defaultFacilities } from '../../data/facilities';
 
@@ -96,35 +98,33 @@ export default function ManageFacilities() {
     e.preventDefault();
 
     try {
-      if (editingFacility && editingFacility._id) {
-        await authFetch(`${API_BASE_URL}/admin/facilities/${editingFacility._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      } else {
-        await authFetch(`${API_BASE_URL}/admin/facilities`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      }
-    } catch (err) {}
+      const endpoint = editingFacility && editingFacility._id
+        ? `${API_BASE_URL}/admin/facilities/${editingFacility._id}`
+        : `${API_BASE_URL}/admin/facilities`;
+      const method = editingFacility && editingFacility._id ? 'PUT' : 'POST';
 
-    fetchFacilities();
-    setShowModal(false);
-    setMessage('Facility saved successfully!');
-    setTimeout(() => setMessage(''), 3000);
+      await saveCmsJson(authFetch, endpoint, method, formData);
+      await fetchFacilities();
+      setShowModal(false);
+      setMessage('Facility saved successfully!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      alert('Failed to save facility: ' + err.message);
+    }
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this facility card?')) return;
     try {
-      await authFetch(`${API_BASE_URL}/admin/facilities/${id}`, { method: 'DELETE' });
-    } catch (err) {}
-    setFacilities(prev => prev.filter(f => f.id !== id && f._id !== id));
-    setMessage('Facility deleted!');
-    setTimeout(() => setMessage(''), 3000);
+      const res = await authFetch(`${API_BASE_URL}/admin/facilities/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      clearApiCache();
+      setFacilities(prev => prev.filter(f => f.id !== id && f._id !== id));
+      setMessage('Facility deleted!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      alert('Failed to delete facility: ' + err.message);
+    }
   };
 
   return (

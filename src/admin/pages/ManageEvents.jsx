@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getUploadUrl } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
 import { handleImageError } from '../../utils/imageUtils';
+import { saveCmsJson } from '../utils/cmsHelpers';
+import { clearApiCache } from '../../services/api';
 
 import { upcomingEvents as defaultUpcoming, previousEvents as defaultPrevious } from '../../data/events';
 
@@ -161,42 +163,38 @@ export default function ManageEvents() {
   const handleSave = async (evt) => {
     evt.preventDefault();
 
-    // Ensure image is set to first photo if missing
     const primaryImage = formData.image || formData.photos[0]?.url || '';
     const finalData = { ...formData, image: primaryImage };
 
     try {
-      if (editingEvent && editingEvent._id) {
-        await authFetch(`${API_BASE_URL}/admin/events/${editingEvent._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(finalData)
-        });
-      } else {
-        await authFetch(`${API_BASE_URL}/admin/events`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(finalData)
-        });
-      }
-    } catch (err) {}
+      const endpoint = editingEvent && editingEvent._id
+        ? `${API_BASE_URL}/admin/events/${editingEvent._id}`
+        : `${API_BASE_URL}/admin/events`;
+      const method = editingEvent && editingEvent._id ? 'PUT' : 'POST';
 
-    fetchEvents();
-    setShowModal(false);
-    setMessage('Event & Event Photos saved successfully!');
-    setTimeout(() => setMessage(''), 3000);
+      await saveCmsJson(authFetch, endpoint, method, finalData);
+      await fetchEvents();
+      setShowModal(false);
+      setMessage('Event & Event Photos saved successfully!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      alert('Could not save event: ' + err.message);
+    }
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this event and all associated photos?')) return;
 
     try {
-      await authFetch(`${API_BASE_URL}/admin/events/${id}`, { method: 'DELETE' });
-    } catch (err) {}
-
-    setEvents(prev => prev.filter(e => e.id !== id && e._id !== id));
-    setMessage('Event and associated photos deleted!');
-    setTimeout(() => setMessage(''), 3000);
+      const res = await authFetch(`${API_BASE_URL}/admin/events/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      clearApiCache();
+      setEvents(prev => prev.filter(e => e.id !== id && e._id !== id));
+      setMessage('Event and associated photos deleted!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      alert('Could not delete event: ' + err.message);
+    }
   };
 
   return (

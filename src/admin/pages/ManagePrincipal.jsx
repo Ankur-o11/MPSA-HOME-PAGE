@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Save, CheckCircle2 } from 'lucide-react';
+import { Save, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
+import { saveCmsJson } from '../utils/cmsHelpers';
 
 export default function ManagePrincipal() {
   const { authFetch } = useAuth();
@@ -19,36 +20,41 @@ export default function ManagePrincipal() {
 
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
+    let active = true;
     async function loadPrincipal() {
       try {
         const res = await authFetch(`${API_BASE_URL}/public/principal`);
-        if (res.ok) {
+        if (res.ok && active) {
           const data = await res.json();
-          if (data) setFormData(prev => ({ ...prev, ...data }));
+          if (data) setFormData((prev) => ({ ...prev, ...data }));
         }
-      } catch (err) {}
+      } catch (err) {
+        if (active) setErrorMsg(err.message || 'Could not load Principal data.');
+      }
     }
     loadPrincipal();
+    return () => {
+      active = false;
+    };
   }, [authFetch]);
 
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setErrorMsg('');
+    setMessage('');
 
     try {
-      await authFetch(`${API_BASE_URL}/admin/principal`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-      setMessage('Principal Message updated successfully!');
+      await saveCmsJson(authFetch, `${API_BASE_URL}/admin/principal`, 'PUT', formData);
+      setMessage('Principal Message updated and published successfully!');
+      setTimeout(() => setMessage(''), 4000);
     } catch (err) {
-      setMessage('Local update applied successfully!');
+      setErrorMsg(err.message || 'Failed to save Principal Message. Your edits were preserved.');
     } finally {
       setSaving(false);
-      setTimeout(() => setMessage(''), 3000);
     }
   };
 
@@ -64,6 +70,12 @@ export default function ManagePrincipal() {
       {message && (
         <div className="alert-success-custom" style={{ marginBottom: '1.5rem' }}>
           <CheckCircle2 size={20} /> {message}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="alert-success-custom" style={{ marginBottom: '1.5rem', backgroundColor: '#FEE2E2', borderColor: '#EF4444', color: '#991B1B' }}>
+          <AlertCircle size={20} /> {errorMsg}
         </div>
       )}
 

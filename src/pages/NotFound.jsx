@@ -23,7 +23,7 @@ export default function NotFound() {
           <GraduationCap size={44} />
         </div>
 
-        <h1 style={{ fontSize: '5rem', color: 'var(--primary-navy)', lineHeight: 1, marginBottom: '1rem' }}>
+        <h1 className="not-found-code">
           404
         </h1>
 

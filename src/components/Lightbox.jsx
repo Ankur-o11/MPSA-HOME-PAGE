@@ -24,7 +24,7 @@ export default function Lightbox({ item, onClose, onNext, onPrev }) {
         {onPrev && (
           <button 
             className="lightbox-close-btn" 
-            style={{ left: '1rem', right: 'auto' }} 
+            style={{ left: '0.75rem', right: 'auto' }} 
             onClick={onPrev}
             aria-label="Previous Image"
           >
@@ -35,7 +35,7 @@ export default function Lightbox({ item, onClose, onNext, onPrev }) {
         {onNext && (
           <button 
             className="lightbox-close-btn" 
-            style={{ right: '4.5rem' }} 
+            style={{ right: '4rem' }} 
             onClick={onNext}
             aria-label="Next Image"
           >

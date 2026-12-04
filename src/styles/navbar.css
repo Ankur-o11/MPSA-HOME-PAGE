@@ -1,253 +1,679 @@
-/* NAVBAR STYLES */
+/* ==========================================================================
+   MPSA GLOBAL HEADER & STICKY NAVBAR — PRESTIGIOUS DARK GOLD DESIGN SYSTEM
+   ========================================================================== */
 
-.header-top-bar {
-  background-color: var(--primary-navy);
-  color: var(--bg-white);
-  font-size: 0.82rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.top-bar-content {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.top-bar-info {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.top-bar-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  opacity: 0.9;
-}
-
-.top-bar-item:hover {
-  opacity: 1;
-}
-
-.top-bar-social {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.top-bar-social a {
-  color: var(--bg-white);
-  opacity: 0.85;
-  transition: all var(--transition-fast);
-}
-
-.top-bar-social a:hover {
-  color: var(--accent-gold);
-  opacity: 1;
-}
-
-/* Main Sticky Navbar */
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  background-color: var(--bg-white);
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
-  transition: all var(--transition-normal);
-}
-
-.navbar-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1.5rem;
-}
-
-/* Brand Logo Area */
-.navbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  text-decoration: none;
-}
-
-.brand-logo-icon {
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, var(--primary-navy), var(--secondary-blue));
-  border: 2px solid var(--accent-gold);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-gold);
-  box-shadow: 0 4px 10px rgba(18, 59, 99, 0.2);
-  flex-shrink: 0;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.brand-full-name {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 1.05rem;
-  color: var(--primary-navy);
-  letter-spacing: 0.3px;
-  line-height: 1.15;
-  text-transform: uppercase;
-}
-
-.brand-sub-name {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--secondary-blue);
-  letter-spacing: 0.5px;
-}
-
-/* Desktop Navigation Menu */
-.navbar-menu {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  list-style: none;
-}
-
-.nav-link {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--text-main);
-  padding: 0.4rem 0.2rem;
-  position: relative;
-  transition: color var(--transition-fast);
-}
-
-.nav-link:hover {
-  color: var(--secondary-blue);
-}
-
-.nav-link.active {
-  color: var(--primary-navy);
-}
-
-.nav-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
+/* Shared container alignment across utility bar & main navbar */
+.mpsa-header-container {
   width: 100%;
-  height: 3px;
-  background-color: var(--accent-gold);
-  border-radius: 2px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
 }
 
-/* Navbar Right Actions */
-.navbar-actions {
+/* --------------------------------------------------------------------------
+   1. TOP CONTACT UTILITY BAR (Scrolls away naturally)
+   -------------------------------------------------------------------------- */
+.mpsa-top-bar {
+  background-color: #070a0f;
+  color: #cbd5e1;
+  border-bottom: 1px solid rgba(242, 202, 80, 0.14);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  line-height: 1;
+  position: relative;
+  z-index: 901;
+}
+
+.mpsa-top-bar-inner {
+  min-height: 36px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-.hamburger-btn {
-  display: none;
-  font-size: 1.5rem;
-  color: var(--primary-navy);
-  background: none;
-  border: none;
-  padding: 0.3rem;
+.mpsa-top-contact-list {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
 }
 
-/* Responsive Navbar Styles */
-@media (max-width: 1120px) {
-  .brand-full-name {
-    font-size: 0.92rem;
-  }
-  .navbar-menu {
+.mpsa-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 0.25rem 0;
+  transition: color 0.2s ease;
+}
+
+.mpsa-top-link svg {
+  color: #f2ca50;
+  flex-shrink: 0;
+}
+
+.mpsa-top-link:hover {
+  color: #f2ca50;
+}
+
+.mpsa-top-divider {
+  width: 1px;
+  height: 12px;
+  background-color: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.mpsa-top-socials {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.mpsa-social-icon-link {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.mpsa-social-icon-link:hover {
+  color: #10141a;
+  background-color: #f2ca50;
+  border-color: #f2ca50;
+}
+
+/* --------------------------------------------------------------------------
+   2. MAIN STICKY NAVBAR
+   -------------------------------------------------------------------------- */
+.mpsa-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  width: 100%;
+  background: rgba(12, 16, 23, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mpsa-navbar.is-scrolled {
+  background: rgba(10, 14, 20, 0.97);
+  border-bottom-color: rgba(242, 202, 80, 0.24);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.mpsa-navbar-inner {
+  height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. SCHOOL BRANDING & LOGO (Gold-themed 3-line institutional lockup)
+   -------------------------------------------------------------------------- */
+.mpsa-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  text-decoration: none;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.mpsa-brand-emblem {
+  width: 46px;
+  height: 46px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 25%, #1c222d 0%, #090c11 100%);
+  border: 1.5px solid #D4AF37;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: #D4AF37;
+  box-shadow:
+    inset 0 1px 2px rgba(242, 202, 80, 0.22),
+    0 2px 10px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mpsa-brand-link:hover .mpsa-brand-emblem {
+  border-color: #F2CA50;
+}
+
+.mpsa-brand-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 9999px;
+  display: block;
+}
+
+.mpsa-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mpsa-brand-line1 {
+  display: block;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  line-height: 1.08;
+  color: #D4AF37;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mpsa-brand-line2 {
+  display: block;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  color: #F5F3ED;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mpsa-brand-line3 {
+  display: block;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  color: #BFA04C;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. DESKTOP NAVIGATION LINKS
+   -------------------------------------------------------------------------- */
+.mpsa-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mpsa-nav-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mpsa-nav-item {
+  display: flex;
+  align-items: center;
+}
+
+.mpsa-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.46rem 0.68rem;
+  border-radius: 9999px;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.mpsa-nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.mpsa-nav-link.is-active {
+  color: #f2ca50;
+  background-color: rgba(242, 202, 80, 0.1);
+}
+
+.mpsa-nav-link.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 2px;
+  border-radius: 9999px;
+  background-color: #f2ca50;
+}
+
+/* --------------------------------------------------------------------------
+   5. FAR RIGHT ACTIONS & APPLY NOW CTA
+   -------------------------------------------------------------------------- */
+.mpsa-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.mpsa-apply-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 1.2rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #d4af37 0%, #f2ca50 100%);
+  color: #1c1500;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 224, 136, 0.45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mpsa-apply-cta:hover {
+  color: #1c1500;
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
+}
+
+.mpsa-hamburger-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.65rem;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.mpsa-hamburger-btn:hover {
+  border-color: rgba(242, 202, 80, 0.45);
+  color: #f2ca50;
+}
+
+/* --------------------------------------------------------------------------
+   6. MOBILE / TABLET NAVIGATION DRAWER (Dark Obsidian & Antique Gold)
+   -------------------------------------------------------------------------- */
+.mpsa-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(5, 8, 13, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.mpsa-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mpsa-drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1210;
+  width: min(86vw, 370px);
+  background: #0c1017;
+  border-left: 1px solid rgba(242, 202, 80, 0.24);
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+}
+
+.mpsa-drawer-backdrop.is-open .mpsa-drawer-panel {
+  transform: translateX(0);
+}
+
+.mpsa-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #090d13;
+}
+
+.mpsa-drawer-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mpsa-drawer-close:hover {
+  border-color: #f2ca50;
+  color: #f2ca50;
+}
+
+.mpsa-drawer-body {
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1 1 auto;
+}
+
+.mpsa-drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.7rem;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.mpsa-drawer-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.mpsa-drawer-link.is-active {
+  background: rgba(242, 202, 80, 0.12);
+  border-color: rgba(242, 202, 80, 0.3);
+  color: #f2ca50;
+}
+
+.mpsa-drawer-cta-wrap {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mpsa-drawer-cta-wrap .mpsa-apply-cta {
+  width: 100%;
+  height: 44px;
+  font-size: 0.9rem;
+}
+
+.mpsa-drawer-foot {
+  padding: 1rem 1.25rem 1.35rem;
+  background: #080b10;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mpsa-drawer-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #cbd5e1;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.mpsa-drawer-contact svg {
+  color: #f2ca50;
+  flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE BREAKPOINTS (1440 -> 1280 -> 1180 -> 768 -> 430 -> 390 -> 360)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1360px) {
+  .mpsa-navbar-inner {
     gap: 0.85rem;
   }
-  .nav-link {
-    font-size: 0.82rem;
+
+  .mpsa-brand-line1 {
+    font-size: 0.94rem;
+  }
+
+  .mpsa-brand-line2 {
+    font-size: 0.69rem;
+    letter-spacing: 0.12em;
+  }
+
+  .mpsa-brand-line3 {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+  }
+
+  .mpsa-nav-list {
+    gap: 0.12rem;
+  }
+
+  .mpsa-nav-link {
+    font-size: 0.79rem;
+    padding: 0.44rem 0.52rem;
+  }
+
+  .mpsa-apply-cta {
+    padding: 0 1rem;
+    font-size: 0.8rem;
   }
 }
 
-@media (max-width: 992px) {
-  .top-bar-info {
-    gap: 0.8rem;
-  }
-  
-  .hamburger-btn {
-    display: block;
-  }
-
-  .navbar-menu {
-    position: fixed;
-    top: 72px;
-    left: 0;
-    width: 100%;
-    height: calc(100vh - 72px);
-    background-color: var(--bg-white);
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 2rem;
-    gap: 1.25rem;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-    transform: translateX(-100%);
-    transition: transform var(--transition-normal);
-    overflow-y: auto;
-  }
-
-  .navbar-menu.mobile-open {
-    transform: translateX(0);
-  }
-
-  .nav-link {
-    font-size: 1.1rem;
-    width: 100%;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--border-color);
-  }
-
-  .nav-link.active::after {
+/* Switch cleanly to tablet/mobile drawer before desktop nav can ever collide */
+@media (max-width: 1180px) {
+  .mpsa-nav {
     display: none;
+  }
+
+  .mpsa-hamburger-btn {
+    display: inline-flex;
+  }
+
+  .mpsa-brand-line1 {
+    font-size: 0.98rem;
+  }
+
+  .mpsa-brand-line2 {
+    font-size: 0.72rem;
+  }
+
+  .mpsa-brand-line3 {
+    font-size: 0.58rem;
   }
 }
 
-@media (max-width: 576px) {
-  .header-top-bar {
-    display: none;
-  }
-  
-  .brand-full-name {
-    font-size: 0.82rem;
-  }
-  
-  .brand-sub-name {
-    font-size: 0.7rem;
+@media (max-width: 640px) {
+  .mpsa-header-container {
+    padding: 0 1rem;
   }
 
-  .brand-logo-icon {
+  .mpsa-top-bar-inner {
+    min-height: 34px;
+    gap: 0.5rem;
+  }
+
+  .mpsa-top-contact-list {
+    gap: 0.55rem;
+  }
+
+  .mpsa-top-link {
+    font-size: 0.71rem;
+    gap: 0.3rem;
+  }
+
+  .mpsa-top-socials {
+    display: none;
+  }
+
+  /* Keep CTA inside drawer on narrow phones so branding + hamburger breathe cleanly */
+  .mpsa-nav-actions .mpsa-apply-cta {
+    display: none;
+  }
+
+  .mpsa-navbar-inner {
+    height: 68px;
+    gap: 0.65rem;
+  }
+
+  .mpsa-brand-link {
+    gap: 0.65rem;
+  }
+
+  .mpsa-brand-emblem {
     width: 40px;
     height: 40px;
   }
+
+  .mpsa-brand-text {
+    gap: 2px;
+  }
+
+  .mpsa-brand-line1 {
+    font-size: 0.86rem;
+    letter-spacing: 0.035em;
+  }
+
+  .mpsa-brand-line2 {
+    font-size: 0.64rem;
+    letter-spacing: 0.11em;
+  }
+
+  .mpsa-brand-line3 {
+    font-size: 0.54rem;
+    letter-spacing: 0.09em;
+  }
 }
 
-@media (max-width: 380px) {
-  .navbar-container {
-    padding: 0.6rem 0.6rem;
+@media (max-width: 430px) {
+  .mpsa-header-container {
+    padding: 0 0.85rem;
   }
-  .brand-logo-icon {
-    width: 34px;
-    height: 34px;
+
+  .mpsa-top-link {
+    font-size: 0.68rem;
   }
-  .brand-full-name {
-    font-size: 0.75rem;
+
+  .mpsa-brand-emblem {
+    width: 38px;
+    height: 38px;
   }
-  .brand-sub-name {
-    font-size: 0.65rem;
+
+  .mpsa-brand-line1 {
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+  }
+
+  .mpsa-brand-line2 {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .mpsa-brand-line3 {
+    font-size: 0.51rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 375px) {
+  .mpsa-top-divider {
+    display: none;
+  }
+
+  .mpsa-top-contact-list {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mpsa-top-link--email span {
+    max-width: 148px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mpsa-brand-link {
+    gap: 0.55rem;
+  }
+
+  .mpsa-brand-emblem {
+    width: 35px;
+    height: 35px;
+  }
+
+  .mpsa-brand-line1 {
+    font-size: 0.74rem;
+  }
+
+  .mpsa-brand-line2 {
+    font-size: 0.56rem;
+    letter-spacing: 0.09em;
+  }
+
+  .mpsa-brand-line3 {
+    font-size: 0.48rem;
+    letter-spacing: 0.07em;
+  }
+}
+
+@media (max-width: 359px) {
+  .mpsa-top-link--email span {
+    max-width: 118px;
+  }
+
+  .mpsa-brand-line1 {
+    font-size: 0.69rem;
+  }
+
+  .mpsa-brand-line2 {
+    font-size: 0.53rem;
   }
 }

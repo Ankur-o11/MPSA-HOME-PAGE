@@ -32,5 +32,8 @@ dist-ssr
 
 .vercel
 .env*
+!.env.example
+!.env.development
+!.env.production
 scratch/
 uploads/

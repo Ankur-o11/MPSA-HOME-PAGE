@@ -76,6 +76,14 @@
   opacity: 1;
 }
 
+@media (hover: none), (max-width: 768px) {
+  .gallery-card-overlay {
+    opacity: 1;
+    background: linear-gradient(to top, rgba(18, 59, 99, 0.88) 0%, rgba(18, 59, 99, 0.15) 55%, transparent 100%);
+    padding: 1rem;
+  }
+}
+
 .gallery-card-title {
   font-size: 1.1rem;
   font-weight: 700;
@@ -133,11 +141,11 @@
 
 .lightbox-close-btn {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.75rem;
+  right: 0.75rem;
   z-index: 10;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background-color: rgba(0,0,0,0.6);
   color: var(--bg-white);

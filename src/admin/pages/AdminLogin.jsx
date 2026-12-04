@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { GraduationCap, Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL, getUploadUrl } from '../../config/api';
-
+import { API_BASE_URL } from '../../config/api';
+import SchoolLogo from '../../components/SchoolLogo';
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [logoUrl, setLogoUrl] = useState('');
@@ -17,22 +17,28 @@ export default function AdminLogin() {
 
   const from = location.state?.from?.pathname || '/admin/dashboard';
 
-  // Fetch site logo for branding
   useEffect(() => {
+    let active = true;
     async function fetchLogo() {
       try {
         const res = await fetch(`${API_BASE_URL}/public/contact-settings`);
         if (res.ok) {
           const data = await res.json();
-          if (data?.logoUrl) setLogoUrl(data.logoUrl);
+          if (active && data?.logoUrl) setLogoUrl(data.logoUrl);
+        } else {
+          console.error(`Failed to fetch contact-settings (${res.status})`);
         }
-      } catch (err) {}
+      } catch (err) {
+        console.error('Failed to reach contact-settings endpoint:', err);
+      }
     }
     fetchLogo();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // If already authenticated, redirect to dashboard
-  React.useEffect(() => {
+  useEffect(() => {
     if (isAuthenticated) {
       navigate(from, { replace: true });
     }
@@ -40,59 +46,58 @@ export default function AdminLogin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const result = await login(email, password);
+    const result = await login(identifier, password);
     if (result.success) {
-      navigate('/admin/dashboard', { replace: true });
+      navigate(from, { replace: true });
     }
   };
 
   return (
-    <div 
-      style={{ 
-        minHeight: '100vh', 
-        backgroundColor: 'var(--primary-navy)', 
-        display: 'flex', 
-        alignItems: 'center', 
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#0a0e14',
+        display: 'flex',
+        alignItems: 'center',
         justifyContent: 'center',
         padding: '1.5rem',
-        backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(31, 95, 149, 0.4) 0%, rgba(10, 34, 59, 0.95) 100%)'
+        backgroundImage:
+          'radial-gradient(circle at 25% 20%, rgba(212, 175, 55, 0.14), transparent 45%), radial-gradient(circle at 80% 80%, rgba(55, 74, 99, 0.25), transparent 50%)'
       }}
     >
-      <div 
-        style={{ 
-          width: '100%', 
-          maxWidth: '440px', 
-          backgroundColor: 'var(--bg-white)', 
-          borderRadius: 'var(--radius-lg)', 
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '440px',
+          backgroundColor: 'var(--bg-white)',
+          borderRadius: 'var(--radius-lg)',
           padding: '2.5rem',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
-          border: '1px solid rgba(212, 167, 44, 0.3)'
+          boxShadow: '0 24px 60px rgba(0,0,0,0.45)',
+          border: '1px solid rgba(212, 175, 55, 0.35)'
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div 
+          <div
             style={{
-              width: '64px',
-              height: '64px',
+              width: '68px',
+              height: '68px',
               borderRadius: '50%',
-              backgroundColor: 'var(--primary-navy)',
-              color: 'var(--accent-gold)',
+              backgroundColor: '#0c1017',
+              color: '#D4AF37',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 1rem auto',
-              border: '2px solid var(--accent-gold)'
+              border: '2px solid #D4AF37',
+              padding: '3px',
+              overflow: 'hidden'
             }}
           >
-            {logoUrl ? (
-              <img src={logoUrl} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '50%' }} />
-            ) : (
-              <GraduationCap size={36} />
-            )}
+            <SchoolLogo logoUrl={logoUrl} size={34} />
           </div>
 
-          <h2 style={{ fontSize: '1.5rem', color: 'var(--primary-navy)', fontWeight: '800' }}>
-            MPSA SCHOOL ADMIN
+          <h2 style={{ fontSize: '1.45rem', color: 'var(--primary-navy)', fontWeight: '800' }}>
+            MPSA SCHOOL CMS
           </h2>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
             Authorized Administrative Portal
@@ -100,7 +105,16 @@ export default function AdminLogin() {
         </div>
 
         {error && (
-          <div className="alert-success-custom" style={{ backgroundColor: '#FDE8E8', borderColor: '#E53E3E', color: '#9B1C1C', marginBottom: '1.5rem', padding: '0.85rem' }}>
+          <div
+            className="alert-success-custom"
+            style={{
+              backgroundColor: '#FDE8E8',
+              borderColor: '#E53E3E',
+              color: '#9B1C1C',
+              marginBottom: '1.5rem',
+              padding: '0.85rem'
+            }}
+          >
             <Lock size={18} />
             <span style={{ fontSize: '0.88rem' }}>{error}</span>
           </div>
@@ -109,14 +123,15 @@ export default function AdminLogin() {
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Mail size={14} color="#123B63" /> Admin Email / Username
+              <Mail size={14} color="#123B63" /> Username or Email
             </label>
-            <input 
-              type="email" 
+            <input
+              type="text"
+              autoComplete="username"
               className="form-control"
-              placeholder="admin@mpsaschool.edu.in"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter administrator username or email"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               required
             />
           </div>
@@ -126,23 +141,30 @@ export default function AdminLogin() {
               <Lock size={14} color="#123B63" /> Password
             </label>
             <div style={{ position: 'relative' }}>
-              <input 
-                type={showPassword ? 'text' : 'password'} 
+              <input
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 className="form-control"
-                placeholder="••••••••••••"
+                placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 style={{ paddingRight: '2.5rem' }}
               />
-              <button 
-                type="button" 
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
-                style={{ 
-                  position: 'absolute', 
-                  right: '0.75rem', 
-                  top: '50%', 
-                  transform: 'translateY(-50%)', 
+                style={{
+                  position: 'absolute',
+                  right: '0.2rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  width: '44px',
+                  height: '44px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   color: 'var(--text-muted)',
                   background: 'none',
                   border: 'none',
@@ -154,9 +176,9 @@ export default function AdminLogin() {
             </div>
           </div>
 
-          <button 
-            type="submit" 
-            className="btn btn-primary btn-lg" 
+          <button
+            type="submit"
+            className="btn btn-primary btn-lg"
             style={{ width: '100%', marginTop: '1.5rem' }}
             disabled={loading}
           >
@@ -164,8 +186,25 @@ export default function AdminLogin() {
           </button>
         </form>
 
-        <div style={{ marginTop: '2rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)', textAlign: 'center' }}>
-          <Link to="/" style={{ fontSize: '0.88rem', color: 'var(--secondary-blue)', display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontWeight: '600' }}>
+        <div
+          style={{
+            marginTop: '2rem',
+            paddingTop: '1.25rem',
+            borderTop: '1px solid var(--border-color)',
+            textAlign: 'center'
+          }}
+        >
+          <Link
+            to="/"
+            style={{
+              fontSize: '0.88rem',
+              color: 'var(--secondary-blue)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontWeight: '600'
+            }}
+          >
             <ArrowLeft size={16} /> Return to Public School Website
           </Link>
         </div>

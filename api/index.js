@@ -5,7 +5,7 @@ import compression from 'compression';
 import path from 'path';
 import dotenv from 'dotenv';
 
-import { connectDB } from '../server/config/db.js';
+import { connectDB, getDbStatus } from '../server/config/db.js';
 import authRoutes from '../server/routes/authRoutes.js';
 import publicRoutes from '../server/routes/publicRoutes.js';
 import adminRoutes from '../server/routes/adminRoutes.js';
@@ -81,10 +81,13 @@ app.use('/api/public', (req, res, next) => {
 
 // Health check
 app.get('/api/health', (req, res) => {
+  const db = getDbStatus();
   res.json({
     status: 'OK',
     service: 'mpsa-home-page-api',
     school: 'MAHARANA PRATAP SCIENCE ACADEMY',
+    database: db.connected ? 'connected' : 'disconnected',
+    dbError: db.error || null,
     timestamp: new Date().toISOString()
   });
 });

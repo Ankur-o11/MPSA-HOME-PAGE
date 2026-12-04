@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import { teachersData as defaultTeachers } from '../data/teachers';
 import { apiService } from '../services/api';
+import { getUploadUrl } from '../config/api';
+import { NEUTRAL_AVATAR_SVG, handleAvatarError } from '../utils/imageUtils';
+import SEO from '../components/SEO';
 
 export default function TeacherProfile() {
   const { id } = useParams();
@@ -48,6 +51,11 @@ export default function TeacherProfile() {
 
   return (
     <div className="teacher-profile-page">
+      <SEO
+        title={`${teacher.name} | Faculty | Maharana Pratap Science Academy (MPSA)`}
+        description={teacher.bioShort || `${teacher.name} - ${teacher.designation} at Maharana Pratap Science Academy, Jalaun.`}
+        canonicalUrl={`/faculty/${id}`}
+      />
       {/* Banner */}
       <div className="page-banner">
         <div className="container">
@@ -78,9 +86,10 @@ export default function TeacherProfile() {
               {/* Photo */}
               <div>
                 <img 
-                  src={teacher.photo} 
+                  src={teacher.photo ? getUploadUrl(teacher.photo) : NEUTRAL_AVATAR_SVG} 
                   alt={teacher.name} 
                   className="teacher-detail-photo"
+                  onError={handleAvatarError}
                 />
               </div>
 
@@ -90,7 +99,7 @@ export default function TeacherProfile() {
                   {teacher.subject} Department
                 </span>
 
-                <h2 style={{ fontSize: '2.2rem', color: 'var(--primary-navy)', marginBottom: '0.25rem' }}>
+                <h2 className="teacher-profile-heading">
                   {teacher.name}
                 </h2>
                 <p style={{ color: 'var(--secondary-blue)', fontWeight: '600', fontSize: '1.1rem', marginBottom: '1.5rem' }}>

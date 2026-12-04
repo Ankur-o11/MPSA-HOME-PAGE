@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Save, CheckCircle2, Upload, Plus, Trash2, Image, Edit } from 'lucide-react';
+import { Save, CheckCircle2, AlertCircle, Upload, Plus, Trash2, Image } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getUploadUrl } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
 import { handleImageError } from '../../utils/imageUtils';
+import { saveCmsJson } from '../utils/cmsHelpers';
 
 export default function ManageFounder() {
   const { authFetch } = useAuth();
@@ -24,6 +25,7 @@ export default function ManageFounder() {
   const [saving, setSaving] = useState(false);
   const [uploadingIdx, setUploadingIdx] = useState(null);
   const [message, setMessage] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     async function loadFounder() {
@@ -141,19 +143,17 @@ export default function ManageFounder() {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
+    setErrorMsg('');
+    setMessage('');
 
     try {
-      await authFetch(`${API_BASE_URL}/admin/founder`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-      setMessage('Director / Manager profile & Director / Manager Photo Gallery updated successfully!');
+      await saveCmsJson(authFetch, `${API_BASE_URL}/admin/founder`, 'PUT', formData);
+      setMessage('Director / Manager profile & photo gallery updated and published!');
+      setTimeout(() => setMessage(''), 4000);
     } catch (err) {
-      setMessage('Director / Manager details updated successfully!');
+      setErrorMsg(err.message || 'Failed to save Director / Manager profile.');
     } finally {
       setSaving(false);
-      setTimeout(() => setMessage(''), 3000);
     }
   };
 
@@ -167,8 +167,14 @@ export default function ManageFounder() {
       </div>
 
       {message && (
-        <div className="alert alert-success" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>
+        <div className="alert-success-custom" style={{ marginBottom: '1.5rem' }}>
           <CheckCircle2 size={18} /> {message}
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="alert-success-custom" style={{ marginBottom: '1.5rem', backgroundColor: '#FEE2E2', borderColor: '#EF4444', color: '#991B1B' }}>
+          <AlertCircle size={18} /> {errorMsg}
         </div>
       )}
 

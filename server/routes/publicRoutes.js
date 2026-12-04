@@ -1,5 +1,6 @@
 import express from 'express';
 import {
+  getPublicBootstrap,
   getPublicTeachers,
   getPublicTeacherById,
   getPublicPrincipal,
@@ -16,19 +17,23 @@ import {
   getPublicFacilities,
   getPublicAcademics,
   getPublicAdmissions,
-  getPublicContactSettings
+  getPublicContactSettings,
+  getPublicHomeConfig,
+  getPublicWebsiteCards,
+  getPublicStudentCards
 } from '../controllers/publicController.js';
 
 const router = express.Router();
 
-// Middleware to prevent stale browser & CDN caching of dynamic public school data
+// Short edge/browser cache with fast background revalidation while preserving near-instant CMS freshness
 router.use((req, res, next) => {
-  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
+  if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+  }
   next();
 });
 
+router.get('/bootstrap', getPublicBootstrap);
 router.get('/teachers', getPublicTeachers);
 router.get('/teachers/:id', getPublicTeacherById);
 router.get('/principal', getPublicPrincipal);
@@ -47,5 +52,8 @@ router.get('/academics', getPublicAcademics);
 router.get('/admissions', getPublicAdmissions);
 router.get('/contact-settings', getPublicContactSettings);
 router.get('/site-settings', getPublicContactSettings);
+router.get('/home-config', getPublicHomeConfig);
+router.get('/website-cards', getPublicWebsiteCards);
+router.get('/student-cards', getPublicStudentCards);
 
 export default router;

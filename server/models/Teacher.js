@@ -21,4 +21,6 @@ const teacherSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+teacherSchema.index({ isActive: 1, displayOrder: 1, createdAt: 1 });
+
 export default mongoose.model('Teacher', teacherSchema);

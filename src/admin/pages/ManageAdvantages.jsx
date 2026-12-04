@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, CheckCircle2, X, Award, ShieldCheck, Trophy, BookOpen, FlaskConical } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '../../config/api';
+import { saveCmsJson } from '../utils/cmsHelpers';
+import { clearApiCache } from '../../services/api';
 
 const AVAILABLE_ICONS = [
   { name: 'FlaskConical', label: 'Science & Innovation (Flask)' },
@@ -76,33 +78,19 @@ export default function ManageAdvantages() {
     e.preventDefault();
 
     try {
-      let res;
-      if (editingAdvantage && editingAdvantage._id) {
-        res = await authFetch(`${API_BASE_URL}/admin/advantages/${editingAdvantage._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      } else {
-        res = await authFetch(`${API_BASE_URL}/admin/advantages`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      }
+      const endpoint = editingAdvantage && editingAdvantage._id
+        ? `${API_BASE_URL}/admin/advantages/${editingAdvantage._id}`
+        : `${API_BASE_URL}/admin/advantages`;
+      const method = editingAdvantage && editingAdvantage._id ? 'PUT' : 'POST';
 
-      if (res.ok) {
-        setMessage('Advantage saved successfully!');
-        fetchAdvantages();
-      } else {
-        setMessage('Saved locally');
-      }
+      await saveCmsJson(authFetch, endpoint, method, formData);
+      setMessage('Advantage saved successfully!');
+      fetchAdvantages();
+      setShowModal(false);
+      setTimeout(() => setMessage(''), 3000);
     } catch (err) {
-      setMessage('Update error');
+      alert('Failed to save advantage: ' + err.message);
     }
-
-    setShowModal(false);
-    setTimeout(() => setMessage(''), 3000);
   };
 
   const handleDelete = async (id) => {
@@ -110,16 +98,14 @@ export default function ManageAdvantages() {
 
     try {
       const res = await authFetch(`${API_BASE_URL}/admin/advantages/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        setMessage('Advantage deleted successfully!');
-        fetchAdvantages();
-      }
+      if (!res.ok) throw new Error('Delete failed');
+      clearApiCache();
+      setMessage('Advantage deleted successfully!');
+      fetchAdvantages();
+      setTimeout(() => setMessage(''), 3000);
     } catch (err) {
-      setAdvantages(prev => prev.filter(a => a._id !== id));
-      setMessage('Advantage deleted!');
+      alert('Could not delete advantage: ' + err.message);
     }
-
-    setTimeout(() => setMessage(''), 3000);
   };
 
   return (

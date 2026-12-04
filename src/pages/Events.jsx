@@ -149,18 +149,18 @@ export default function Events() {
 
       {/* Requirement 14: Event Detail Modal + Photos Gallery */}
       {selectedEvent && (
-        <div className="admin-modal-backdrop" onClick={handleCloseModal} style={{ zIndex: 1000 }}>
+        <div className="admin-modal-backdrop" onClick={handleCloseModal} style={{ zIndex: 9999, padding: '1rem' }}>
           <div 
             className="admin-modal-content" 
             onClick={(e) => e.stopPropagation()} 
-            style={{ maxWidth: '850px', maxHeight: '90vh', overflowY: 'auto' }}
+            style={{ maxWidth: '850px', width: '100%', maxHeight: '90vh', overflowY: 'auto' }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', pb: '1rem' }}>
-              <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem' }}>
+              <div style={{ minWidth: 0 }}>
                 <span className="section-badge" style={{ marginBottom: '0.4rem' }}>
                   {selectedEvent.isUpcoming ? 'Upcoming Event' : 'Past Event Recap'}
                 </span>
-                <h2 style={{ fontSize: '1.6rem', color: 'var(--primary-navy)', margin: '0.2rem 0' }}>
+                <h2 style={{ fontSize: 'clamp(1.2rem, 3vw, 1.6rem)', color: 'var(--primary-navy)', margin: '0.2rem 0', overflowWrap: 'anywhere' }}>
                   {selectedEvent.title}
                 </h2>
                 <div style={{ display: 'flex', gap: '1.25rem', fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.4rem', flexWrap: 'wrap' }}>
@@ -183,7 +183,12 @@ export default function Events() {
                 </div>
               </div>
 
-              <button className="btn-icon" onClick={handleCloseModal} aria-label="Close modal">
+              <button
+                className="btn-icon"
+                onClick={handleCloseModal}
+                aria-label="Close modal"
+                style={{ width: '44px', height: '44px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              >
                 <X size={22} />
               </button>
             </div>

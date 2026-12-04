@@ -1,22 +1,20 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { subscribeContactSettings } from '../services/api';
+import { getUploadUrl } from '../config/api';
 
 const DEFAULT_DOMAIN = 'https://mpsa-home-page.vercel.app';
 
-// Helper function to sanitize URLs by stripping Markdown link syntax like [label](url) or [url](url)
 const cleanUrl = (urlStr) => {
   if (!urlStr || typeof urlStr !== 'string') return urlStr;
   let cleaned = urlStr.trim();
-  
-  // 1. Match Markdown link format: [label](https://...)
-  const mdMatch = cleaned.match(/\[.*?\]\((https?:\/\/[^\s\)]+)\)/i);
+
+  const mdMatch = cleaned.match(/\[.*?\]\((https?:\/\/[^\s)]+)\)/i);
   if (mdMatch) {
     cleaned = mdMatch[1];
   } else {
-    // 2. Strip any accidental outer Markdown brackets or parens
     cleaned = cleaned.replace(/^\[+|\]+$|^\(+|\)+$/g, '').trim();
   }
 
-  // 3. Normalize schema.org context URLs
   if (cleaned === 'https://schema.org/' || cleaned === 'http://schema.org/' || cleaned === 'http://schema.org') {
     cleaned = 'https://schema.org';
   }
@@ -24,15 +22,10 @@ const cleanUrl = (urlStr) => {
   return cleaned;
 };
 
-// Helper function to recursively sanitize JSON-LD schema objects
 const cleanSchema = (obj) => {
   if (!obj) return obj;
-  if (typeof obj === 'string') {
-    return cleanUrl(obj);
-  }
-  if (Array.isArray(obj)) {
-    return obj.map(cleanSchema);
-  }
+  if (typeof obj === 'string') return cleanUrl(obj);
+  if (Array.isArray(obj)) return obj.map(cleanSchema);
   if (typeof obj === 'object') {
     const cleaned = {};
     for (const key of Object.keys(obj)) {
@@ -43,21 +36,47 @@ const cleanSchema = (obj) => {
   return obj;
 };
 
+function resolvePageKey(canonicalUrl) {
+  const path = String(canonicalUrl || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (!path) return 'home';
+  if (path === 'principal-message') return 'principal';
+  return path.split('/')[0];
+}
+
 export default function SEO({
   title,
   description,
   keywords,
   canonicalUrl,
   ogType = 'website',
+  ogImage,
   schema
 }) {
+  const [siteSettings, setSiteSettings] = useState(null);
+
   useEffect(() => {
-    // 1. Update Document Title
-    if (title) {
-      document.title = title;
+    return subscribeContactSettings((data) => {
+      if (data) setSiteSettings(data);
+    });
+  }, []);
+
+  const pageKey = resolvePageKey(canonicalUrl);
+  const pageOverride = siteSettings?.pageSeo?.[pageKey] || {};
+
+  const effectiveTitle = pageOverride.seoTitle || title || siteSettings?.seoTitle;
+  const effectiveDescription =
+    pageOverride.seoDescription || description || siteSettings?.seoDescription;
+  const effectiveKeywords = pageOverride.keywords || keywords || siteSettings?.seoKeywords;
+  const effectiveOgTitle = pageOverride.ogTitle || effectiveTitle;
+  const effectiveOgDesc = pageOverride.ogDescription || effectiveDescription;
+  const rawOgImg = pageOverride.ogImage || ogImage || siteSettings?.ogImage || '';
+  const effectiveOgImg = rawOgImg ? getUploadUrl(rawOgImg) : '';
+
+  useEffect(() => {
+    if (effectiveTitle) {
+      document.title = effectiveTitle;
     }
 
-    // Helper to set or create meta tags
     const updateMetaTag = (selector, attributeName, attributeValue, content) => {
       if (!content) return;
       let element = document.querySelector(selector);
@@ -69,31 +88,36 @@ export default function SEO({
       element.setAttribute('content', content);
     };
 
-    // 2. Meta Description & OG/Twitter Description
-    if (description) {
-      updateMetaTag('meta[name="description"]', 'name', 'description', description);
-      updateMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
-      updateMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    if (effectiveDescription) {
+      updateMetaTag('meta[name="description"]', 'name', 'description', effectiveDescription);
     }
-
-    // 3. Meta Keywords
-    if (keywords) {
-      updateMetaTag('meta[name="keywords"]', 'name', 'keywords', keywords);
+    if (effectiveKeywords) {
+      updateMetaTag('meta[name="keywords"]', 'name', 'keywords', effectiveKeywords);
     }
-
-    // 4. Open Graph & Twitter Titles
-    if (title) {
-      updateMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
-      updateMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    if (effectiveOgTitle) {
+      updateMetaTag('meta[property="og:title"]', 'property', 'og:title', effectiveOgTitle);
+      updateMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', effectiveOgTitle);
+    }
+    if (effectiveOgDesc) {
+      updateMetaTag('meta[property="og:description"]', 'property', 'og:description', effectiveOgDesc);
+      updateMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', effectiveOgDesc);
+    }
+    if (effectiveOgImg) {
+      updateMetaTag('meta[property="og:image"]', 'property', 'og:image', effectiveOgImg);
+      updateMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', effectiveOgImg);
     }
     updateMetaTag('meta[property="og:type"]', 'property', 'og:type', ogType);
-    updateMetaTag('meta[property="og:site_name"]', 'property', 'og:site_name', 'Maharana Pratap Science Academy (MPSA)');
+    updateMetaTag(
+      'meta[property="og:site_name"]',
+      'property',
+      'og:site_name',
+      siteSettings?.schoolFullName || 'Maharana Pratap Science Academy (MPSA)'
+    );
     updateMetaTag('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
 
-    // 5. Canonical Link & OG URL
     const rawCanonical = cleanUrl(canonicalUrl);
     const baseDomain = cleanUrl(DEFAULT_DOMAIN);
-    
+
     let fullCanonical;
     if (rawCanonical) {
       if (rawCanonical.startsWith('http')) {
@@ -115,19 +139,39 @@ export default function SEO({
     linkCanonical.setAttribute('href', fullCanonical);
     updateMetaTag('meta[property="og:url"]', 'property', 'og:url', fullCanonical);
 
-    // 6. JSON-LD Structured Data Schema
+    // Sync browser tab icon cleanly with CMS logo if uploaded
+    if (siteSettings?.logoUrl) {
+      const iconHref = getUploadUrl(siteSettings.logoUrl);
+      if (iconHref) {
+        let iconLink = document.querySelector('link[rel="icon"]');
+        if (iconLink) iconLink.setAttribute('href', iconHref);
+      }
+    }
+
     if (schema) {
       const sanitizedSchema = cleanSchema(schema);
-      let scriptSchema = document.querySelector('script[id="json-ld-schema"]');
-      if (!scriptSchema) {
-        scriptSchema = document.createElement('script');
-        scriptSchema.setAttribute('type', 'application/ld+json');
-        scriptSchema.setAttribute('id', 'json-ld-schema');
-        document.head.appendChild(scriptSchema);
+      let scriptTag = document.getElementById('json-ld-schema');
+      if (!scriptTag) {
+        scriptTag = document.createElement('script');
+        scriptTag.id = 'json-ld-schema';
+        scriptTag.type = 'application/ld+json';
+        document.head.appendChild(scriptTag);
       }
-      scriptSchema.textContent = JSON.stringify(sanitizedSchema);
+      scriptTag.text = JSON.stringify(sanitizedSchema);
     }
-  }, [title, description, keywords, canonicalUrl, ogType, schema]);
+  }, [
+    effectiveTitle,
+    effectiveDescription,
+    effectiveKeywords,
+    effectiveOgTitle,
+    effectiveOgDesc,
+    effectiveOgImg,
+    canonicalUrl,
+    ogType,
+    schema,
+    siteSettings?.schoolFullName,
+    siteSettings?.logoUrl
+  ]);
 
   return null;
 }

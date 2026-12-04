@@ -18,4 +18,6 @@ const gallerySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+gallerySchema.index({ isPublished: 1, displayOrder: 1, createdAt: -1 });
+
 export default mongoose.model('Gallery', gallerySchema);

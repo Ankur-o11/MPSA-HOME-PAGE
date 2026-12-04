@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getUploadUrl } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
 import { handleImageError, handleAvatarError } from '../../utils/imageUtils';
+import { clearApiCache } from '../../services/api';
 
 export default function ManageFounderProfile() {
   const { authFetch } = useAuth();
@@ -178,6 +179,7 @@ export default function ManageFounderProfile() {
       const result = await res.json();
 
       if (res.ok && result.success) {
+        clearApiCache();
         setMessage('Founder Profile updated successfully!');
         if (result.profile) {
           setFormData(prev => ({ ...prev, ...result.profile }));

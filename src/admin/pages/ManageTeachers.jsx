@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, Search, Upload, CheckCircle2, X } from 'lucide-rea
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getUploadUrl } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
+import { clearApiCache } from '../../services/api';
 import { handleAvatarError } from '../../utils/imageUtils';
 
 import { teachersData as defaultTeachers } from '../../data/teachers';
@@ -137,6 +138,7 @@ export default function ManageTeachers() {
         return;
       }
 
+      clearApiCache();
       await fetchTeachers();
       setShowModal(false);
       setMessage(editingTeacher ? 'Teacher updated successfully!' : 'Teacher saved successfully!');
@@ -150,14 +152,15 @@ export default function ManageTeachers() {
     if (!window.confirm(`Are you sure you want to delete teacher ${name}?`)) return;
 
     try {
-      await authFetch(`${API_BASE_URL}/admin/teachers/${id}`, { method: 'DELETE' });
+      const res = await authFetch(`${API_BASE_URL}/admin/teachers/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      clearApiCache();
+      setTeachers(prev => prev.filter(t => t.id !== id && t._id !== id));
+      setMessage('Teacher deleted successfully!');
+      setTimeout(() => setMessage(''), 3000);
     } catch (err) {
-      // Local fallback
+      alert('Could not delete teacher: ' + err.message);
     }
-
-    setTeachers(prev => prev.filter(t => t.id !== id && t._id !== id));
-    setMessage('Teacher deleted successfully!');
-    setTimeout(() => setMessage(''), 3000);
   };
 
   const filteredTeachers = teachers.filter(t => 

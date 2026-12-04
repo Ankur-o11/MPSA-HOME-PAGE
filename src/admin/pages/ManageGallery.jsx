@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit2, Upload, CheckCircle2, X, Eye, EyeOff } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Plus, Trash2, Edit2, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL, getUploadUrl } from '../../config/api';
 import ImageInputSelector from '../components/ImageInputSelector';
 import { galleryData as defaultGallery, galleryCategories } from '../../data/gallery';
+import { saveCmsJson } from '../utils/cmsHelpers';
+import { clearApiCache } from '../../services/api';
+import { handleImageError } from '../../utils/imageUtils';
 
 export default function ManageGallery() {
   const { authFetch } = useAuth();
@@ -21,22 +24,23 @@ export default function ManageGallery() {
     isPublished: true
   });
 
-  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
 
-  const fetchGallery = async () => {
+  const fetchGallery = useCallback(async () => {
     try {
       const res = await authFetch(`${API_BASE_URL}/admin/gallery`);
       if (res.ok) {
         const data = await res.json();
-        if (data && data.length > 0) setGallery(data);
+        if (Array.isArray(data) && data.length > 0) setGallery(data);
       }
-    } catch (err) {}
-  };
+    } catch {
+      // Keep default items if unreachable
+    }
+  }, [authFetch]);
 
   useEffect(() => {
     fetchGallery();
-  }, []);
+  }, [fetchGallery]);
 
   const handleOpenAdd = () => {
     setEditingItem(null);
@@ -58,69 +62,39 @@ export default function ManageGallery() {
     setShowModal(true);
   };
 
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const data = new FormData();
-    data.append('image', file);
-    setUploading(true);
-
-    try {
-      const res = await authFetch(`${API_BASE_URL}/admin/upload`, {
-        method: 'POST',
-        body: data
-      });
-      const result = await res.json();
-      if (result.success) {
-        setFormData(prev => ({ ...prev, image: getUploadUrl(result.url) }));
-      }
-    } catch (err) {
-      alert('Upload failed');
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const handleSave = async (e) => {
     e.preventDefault();
 
     try {
-      if (editingItem && editingItem._id) {
-        await authFetch(`${API_BASE_URL}/admin/gallery/${editingItem._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      } else {
-        await authFetch(`${API_BASE_URL}/admin/gallery`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-      }
-    } catch (err) {}
+      const endpoint =
+        editingItem && editingItem._id
+          ? `${API_BASE_URL}/admin/gallery/${editingItem._id}`
+          : `${API_BASE_URL}/admin/gallery`;
+      const method = editingItem && editingItem._id ? 'PUT' : 'POST';
 
-    if (editingItem) {
-      setGallery(prev => prev.map(item => (item.id === editingItem.id || item._id === editingItem._id) ? { ...item, ...formData } : item));
-    } else {
-      setGallery(prev => [{ ...formData, id: 'g_' + Date.now() }, ...prev]);
+      await saveCmsJson(authFetch, endpoint, method, formData);
+      await fetchGallery();
+      setShowModal(false);
+      setMessage('Gallery image saved and published!');
+      setTimeout(() => setMessage(''), 3500);
+    } catch (err) {
+      alert('Failed to save gallery photo: ' + err.message);
     }
-
-    setShowModal(false);
-    setMessage('Gallery image saved successfully!');
-    setTimeout(() => setMessage(''), 3000);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this gallery photo?')) return;
 
     try {
-      await authFetch(`${API_BASE_URL}/admin/gallery/${id}`, { method: 'DELETE' });
-    } catch (err) {}
-
-    setGallery(prev => prev.filter(item => item.id !== id && item._id !== id));
-    setMessage('Gallery item deleted!');
-    setTimeout(() => setMessage(''), 3000);
+      const res = await authFetch(`${API_BASE_URL}/admin/gallery/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
+      clearApiCache();
+      setGallery((prev) => prev.filter((item) => item.id !== id && item._id !== id));
+      setMessage('Gallery item deleted!');
+      setTimeout(() => setMessage(''), 3000);
+    } catch (err) {
+      alert('Failed to delete gallery photo: ' + err.message);
+    }
   };
 
   return (
@@ -128,9 +102,11 @@ export default function ManageGallery() {
       <div className="admin-card-header">
         <div>
           <h2 style={{ fontSize: '1.5rem', color: 'var(--primary-navy)' }}>Campus Gallery Management</h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Upload high-resolution campus photos, manage categories, and edit Lightbox captions.</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            Upload high-resolution campus photos, manage categories, and edit Lightbox captions.
+          </p>
         </div>
-        <button className="btn btn-primary" onClick={handleOpenAdd}>
+        <button type="button" className="btn btn-primary" onClick={handleOpenAdd}>
           <Plus size={18} /> Upload New Photo
         </button>
       </div>
@@ -156,10 +132,15 @@ export default function ManageGallery() {
               </tr>
             </thead>
             <tbody>
-              {gallery.map(item => (
+              {gallery.map((item) => (
                 <tr key={item._id || item.id}>
                   <td>
-                    <img src={item.image} alt={item.title} style={{ width: '60px', height: '45px', objectFit: 'cover', borderRadius: '4px' }} />
+                    <img
+                      src={getUploadUrl(item.image)}
+                      alt={item.title}
+                      onError={handleImageError}
+                      style={{ width: '60px', height: '45px', objectFit: 'cover', borderRadius: '4px' }}
+                    />
                   </td>
                   <td style={{ fontWeight: '700', color: 'var(--primary-navy)' }}>{item.title}</td>
                   <td><span className="category-tag">{item.category}</span></td>
@@ -172,8 +153,8 @@ export default function ManageGallery() {
                   </td>
                   <td>
                     <div className="action-btn-group">
-                      <button className="btn-icon" onClick={() => handleOpenEdit(item)}><Edit2 size={16} /></button>
-                      <button className="btn-icon danger" onClick={() => handleDelete(item._id || item.id)}><Trash2 size={16} /></button>
+                      <button type="button" className="btn-icon" onClick={() => handleOpenEdit(item)}><Edit2 size={16} /></button>
+                      <button type="button" className="btn-icon danger" onClick={() => handleDelete(item._id || item.id)}><Trash2 size={16} /></button>
                     </div>
                   </td>
                 </tr>
@@ -183,7 +164,6 @@ export default function ManageGallery() {
         </div>
       </div>
 
-      {/* Modal Form */}
       {showModal && (
         <div className="admin-modal-backdrop">
           <div className="admin-modal-content">
@@ -191,20 +171,32 @@ export default function ManageGallery() {
               <h3 style={{ fontSize: '1.35rem', color: 'var(--primary-navy)' }}>
                 {editingItem ? 'Edit Gallery Photo' : 'Upload New Gallery Photo'}
               </h3>
-              <button className="btn-icon" onClick={() => setShowModal(false)}><X size={20} /></button>
+              <button type="button" className="btn-icon" onClick={() => setShowModal(false)}><X size={20} /></button>
             </div>
 
             <form onSubmit={handleSave}>
               <div className="form-group">
                 <label>Photo Title *</label>
-                <input type="text" className="form-control" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} required />
+                <input
+                  type="text"
+                  className="form-control"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  required
+                />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div className="form-group">
                   <label>Category *</label>
-                  <select className="form-control" value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })}>
-                    {galleryCategories.filter(c => c !== 'All').map(c => <option key={c} value={c}>{c}</option>)}
+                  <select
+                    className="form-control"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  >
+                    {galleryCategories.filter((c) => c !== 'All').map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
                     <option value="Facilities">Facilities</option>
                     <option value="Founder">Founder</option>
                     <option value="Teachers">Teachers</option>
@@ -213,22 +205,44 @@ export default function ManageGallery() {
                 </div>
                 <div className="form-group">
                   <label>Event / Date Label</label>
-                  <input type="text" className="form-control" value={formData.date} onChange={e => setFormData({ ...formData, date: e.target.value })} />
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  />
                 </div>
               </div>
 
-              <ImageInputSelector 
+              <ImageInputSelector
                 label="Gallery Photo *"
                 value={formData.image}
-                onChange={(newUrl) => setFormData(prev => ({ ...prev, image: newUrl }))}
+                onChange={(newUrl) => setFormData((prev) => ({ ...prev, image: newUrl }))}
                 placeholder="Paste image URL (e.g. https://...)"
                 required
               />
 
               <div className="form-group">
                 <label>Lightbox Caption</label>
-                <textarea rows="3" className="form-control" value={formData.caption} onChange={e => setFormData({ ...formData, caption: e.target.value })}></textarea>
+                <textarea
+                  rows="3"
+                  className="form-control"
+                  value={formData.caption}
+                  onChange={(e) => setFormData({ ...formData, caption: e.target.value })}
+                />
               </div>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={formData.isPublished !== false}
+                    onChange={(e) => setFormData({ ...formData, isPublished: e.target.checked })}
+                  />
+                  Published on Public Gallery
+                </label>
+              </div>
+
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
                 <button type="button" className="btn btn-outline" onClick={() => setShowModal(false)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Save Photo</button>

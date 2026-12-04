@@ -80,6 +80,11 @@ function EventCard({ event, isPrevious = false, onClick }) {
       </div>
 
       <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
+        {event.subtitle && (
+          <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8C6A12', marginBottom: '0.25rem' }}>
+            {event.subtitle}
+          </div>
+        )}
         <h4 style={{ fontSize: '1.15rem', color: 'var(--primary-navy)', marginBottom: '0.75rem', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
           {event.title}
         </h4>

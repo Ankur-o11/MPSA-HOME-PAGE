@@ -10,7 +10,8 @@ export default function ImageInputSelector({
   onChange,
   placeholder = 'Paste image URL (e.g. https://example.com/image.jpg)',
   isAvatar = false,
-  required = false
+  required = false,
+  uploadPreset = ''
 }) {
   const { authFetch } = useAuth();
   const [uploading, setUploading] = useState(false);
@@ -31,13 +32,16 @@ export default function ImageInputSelector({
     setUploading(true);
 
     try {
-      const res = await authFetch(`${API_BASE_URL}/admin/upload`, {
+      const uploadEndpoint = uploadPreset
+        ? `${API_BASE_URL}/admin/upload?preset=${encodeURIComponent(uploadPreset)}`
+        : `${API_BASE_URL}/admin/upload`;
+      const res = await authFetch(uploadEndpoint, {
         method: 'POST',
         body: bodyData
       });
       const result = await res.json();
       if (res.ok && result?.url) {
-        onChange(getUploadUrl(result.url));
+        onChange(result.url.startsWith('/uploads/') ? result.url : getUploadUrl(result.url));
       } else {
         alert('File upload failed: ' + (result?.message || 'Unknown error'));
       }

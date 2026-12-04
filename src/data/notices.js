@@ -12,7 +12,7 @@ export const noticesData = [
     category: "Admissions",
     isImportant: true,
     description: "Online application forms for admission into Pre-Primary, Primary, Middle, Secondary, and Senior Secondary (Science Stream) for session 2026–27 are now available. Parents can apply online or visit the school admission counter during office hours.",
-    downloadUrl: "#"
+    downloadUrl: ""
   },
   {
     id: "n2",
@@ -21,7 +21,7 @@ export const noticesData = [
     category: "Examination",
     isImportant: true,
     description: "The detailed date-sheet for classes 1st to 12th Half-Yearly Examinations has been released. Exams will commence from September 20, 2026. Detailed syllabus coverage list is available on the student notice board.",
-    downloadUrl: "#"
+    downloadUrl: ""
   },
   {
     id: "n3",
@@ -30,7 +30,7 @@ export const noticesData = [
     category: "Academic",
     isImportant: false,
     description: "A Parent-Teacher Meeting is scheduled for Saturday, September 15, 2026, from 9:00 AM to 1:00 PM. Parents are requested to adhere to the designated time slots to discuss academic progress and wellness.",
-    downloadUrl: "#"
+    downloadUrl: ""
   },
   {
     id: "n4",
@@ -39,7 +39,7 @@ export const noticesData = [
     category: "General",
     isImportant: false,
     description: "All parents are advised to check the official school uniform code for the upcoming winter session. The updated timetable with revised morning arrival timings will take effect from October 1st.",
-    downloadUrl: "#"
+    downloadUrl: ""
   },
   {
     id: "n5",
@@ -48,7 +48,7 @@ export const noticesData = [
     category: "Event",
     isImportant: false,
     description: "Registrations are open for the Annual MPSA Inter-School Science & Innovation Exhibition. Interested students from classes 6th to 12th should submit project proposals to their respective science teachers.",
-    downloadUrl: "#"
+    downloadUrl: ""
   },
   {
     id: "n6",
@@ -57,6 +57,6 @@ export const noticesData = [
     category: "Holiday",
     isImportant: false,
     description: "The school will remain closed for regular classes on the day following the annual Teachers' Day function. Special student council assembly details have been circulated.",
-    downloadUrl: "#"
+    downloadUrl: ""
   }
 ];
